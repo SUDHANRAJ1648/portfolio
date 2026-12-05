@@ -1,6 +1,6 @@
 /* ==========================================================================
-   SUDHAN.DEV — interaction layer
-   Vanilla JavaScript. Progressive enhancement, accessible interactions.
+   SUDHAN RAJ M — PORTFOLIO
+   Interaction layer. Vanilla JavaScript, progressive enhancement.
    ========================================================================== */
 (function () {
   'use strict';
@@ -9,14 +9,20 @@
   var body = document.body;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var hasGSAP = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
   var $ = function (selector, scope) { return (scope || document).querySelector(selector); };
-  var $$ = function (selector, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(selector)); };
+  var $$ = function (selector, scope) {
+    return Array.prototype.slice.call((scope || document).querySelectorAll(selector));
+  };
 
-  if (!hasGSAP) root.classList.add('no-gsap');
+  var menuOpen = false;
+  var modalOpen = false;
+
+  function updateScrollLock() {
+    body.style.overflow = (menuOpen || modalOpen) ? 'hidden' : '';
+  }
 
   /* ---------------------------------------------------------------------
-     Utilities
+     Toast
      --------------------------------------------------------------------- */
   var toastTimer;
   function showToast(message) {
@@ -28,10 +34,6 @@
     toastTimer = window.setTimeout(function () {
       toast.classList.remove('is-visible');
     }, 3200);
-  }
-
-  function setScrollLock(locked) {
-    body.style.overflow = locked ? 'hidden' : '';
   }
 
   /* ---------------------------------------------------------------------
@@ -57,14 +59,14 @@
     paintProgress(100);
 
     window.setTimeout(function () {
-      if (!loader) return;
-      loader.classList.add('is-done');
+      if (loader) loader.classList.add('is-done');
       body.classList.remove('is-loading');
+      body.classList.add('is-ready');
+
       window.setTimeout(function () {
         if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
-      }, 750);
-      startHeroAnimation();
-    }, reduceMotion ? 60 : 360);
+      }, 900);
+    }, reduceMotion ? 40 : 380);
   }
 
   if (loader) {
@@ -76,57 +78,21 @@
       }
       var step = loadProgress < 55 ? 7 : loadProgress < 80 ? 3 : 1;
       paintProgress(loadProgress + step);
-    }, reduceMotion ? 10 : 110);
+    }, reduceMotion ? 10 : 105);
 
     if (document.readyState === 'complete') {
-      window.setTimeout(finishLoading, 500);
+      window.setTimeout(finishLoading, 450);
     } else {
       window.addEventListener('load', function () {
-        window.setTimeout(finishLoading, 420);
+        window.setTimeout(finishLoading, 380);
       }, { once: true });
     }
 
     /* Safety net: never trap the page behind the loader. */
-    window.setTimeout(finishLoading, 5000);
+    window.setTimeout(finishLoading, 1800);
   } else {
     body.classList.remove('is-loading');
-    startHeroAnimation();
-  }
-
-  /* ---------------------------------------------------------------------
-     Hero entrance (GSAP text reveal)
-     --------------------------------------------------------------------- */
-  var heroStarted = false;
-  function startHeroAnimation() {
-    if (heroStarted) return;
-    heroStarted = true;
-    if (reduceMotion || !hasGSAP) {
-      $$('.hero__tagline, .hero__desc, .hero__actions, .hero__meta, .hero__eyebrow').forEach(function (el) {
-        el.style.opacity = '';
-      });
-      return;
-    }
-
-    var tl = window.gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.to('.hero__eyebrow', { opacity: 1, y: 0, duration: 0.7 }, 0)
-      .from('.hero__hello', { opacity: 0, y: 18, duration: 0.7 }, 0.05)
-      .from('.hero__name-line', {
-        yPercent: 116,
-        duration: 1.25,
-        stagger: 0.12,
-        ease: 'expo.out'
-      }, 0.12)
-      .from('.hero__roles', { opacity: 0, y: 16, duration: 0.65 }, 0.4)
-      .to('.hero__tagline', { opacity: 1, y: 0, duration: 0.75 }, 0.55)
-      .to('.hero__desc', { opacity: 1, y: 0, duration: 0.75 }, 0.68)
-      .to('.hero__actions', { opacity: 1, y: 0, duration: 0.75 }, 0.82)
-      .to('.hero__meta', { opacity: 1, y: 0, duration: 0.75 }, 0.94)
-      .from('.hero__portrait-wrap', { opacity: 0, y: 34, duration: 1.15, ease: 'power3.out' }, 0.05)
-      .from('.hero__rail-link', { opacity: 0, x: 12, stagger: 0.06, duration: 0.5 }, 0.85)
-      .from('.hero__top', { opacity: 0, y: -10, duration: 0.7 }, 0.2)
-      .from('.hero__ticker', { opacity: 0, duration: 0.9 }, 1.1)
-      .from('.hero__hud-item', { opacity: 0, y: -8, stagger: 0.08, duration: 0.5 }, 0.4)
-      .from('.hero__scroll', { opacity: 0, y: 10, duration: 0.6 }, 1.15);
+    body.classList.add('is-ready');
   }
 
   /* ---------------------------------------------------------------------
@@ -180,7 +146,6 @@
      --------------------------------------------------------------------- */
   var menuToggle = $('#menuToggle');
   var mobileMenu = $('#mobileMenu');
-  var menuOpen = false;
 
   function openMenu() {
     if (!mobileMenu || !menuToggle) return;
@@ -189,9 +154,9 @@
     mobileMenu.setAttribute('aria-hidden', 'false');
     menuToggle.setAttribute('aria-expanded', 'true');
     menuToggle.setAttribute('aria-label', 'Close menu');
-    setScrollLock(true);
+    updateScrollLock();
     var firstLink = $('a', mobileMenu);
-    if (firstLink) window.setTimeout(function () { firstLink.focus(); }, 80);
+    if (firstLink) window.setTimeout(function () { firstLink.focus(); }, 90);
   }
 
   function closeMenu(returnFocus) {
@@ -201,7 +166,7 @@
     mobileMenu.setAttribute('aria-hidden', 'true');
     menuToggle.setAttribute('aria-expanded', 'false');
     menuToggle.setAttribute('aria-label', 'Open menu');
-    setScrollLock(false);
+    updateScrollLock();
     if (returnFocus) menuToggle.focus();
   }
 
@@ -213,32 +178,37 @@
     $$('a', mobileMenu).forEach(function (link) {
       link.addEventListener('click', function () { closeMenu(false); });
     });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && menuOpen) closeMenu(true);
-      if (event.key !== 'Tab' || !menuOpen) return;
-
-      var focusables = $$('a, button', mobileMenu).filter(function (el) {
-        return el.offsetParent !== null;
-      });
-      if (!focusables.length) return;
-      var first = focusables[0];
-      var last = focusables[focusables.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
   }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && menuOpen) closeMenu(true);
+
+    if (event.key !== 'Tab' || !menuOpen || modalOpen) return;
+
+    var focusables = $$('a, button', mobileMenu).filter(function (el) {
+      return el.offsetParent !== null;
+    });
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 
   /* ---------------------------------------------------------------------
      Scroll reveal
      --------------------------------------------------------------------- */
   var revealItems = $$('.reveal');
+
+  revealItems.forEach(function (el, index) {
+    el.style.transitionDelay = ((index % 3) * 70) + 'ms';
+  });
 
   function revealNow(el) {
     el.classList.add('is-visible');
@@ -246,49 +216,14 @@
 
   if (reduceMotion) {
     revealItems.forEach(revealNow);
-  } else if (hasGSAP) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-
-    revealItems.forEach(function (el, index) {
-      window.gsap.fromTo(el,
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.85,
-          ease: 'power3.out',
-          delay: (index % 3) * 0.045,
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            once: true
-          },
-          onStart: function () { el.classList.add('is-visible'); }
-        }
-      );
-    });
-
-    /* Code lines reveal */
-    var codeLines = $$('.code-lines li');
-    if (codeLines.length) {
-      window.gsap.from(codeLines, {
-        opacity: 0,
-        x: -14,
-        duration: 0.45,
-        stagger: 0.035,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: '.code-window', start: 'top 82%', once: true }
-      });
-    }
   } else if ('IntersectionObserver' in window) {
     var revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          revealNow(entry.target);
-          revealObserver.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        revealNow(entry.target);
+        revealObserver.unobserve(entry.target);
       });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
 
     revealItems.forEach(function (el) { revealObserver.observe(el); });
   } else {
@@ -296,7 +231,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     Custom cursor (desktop, fine pointer only)
+     Custom cursor (fine pointer only)
      --------------------------------------------------------------------- */
   if (finePointer && !reduceMotion) {
     var cursor = $('#cursor');
@@ -313,6 +248,7 @@
       window.addEventListener('mousemove', function (event) {
         mouse.x = event.clientX;
         mouse.y = event.clientY;
+
         if (!cursorVisible) {
           cursorVisible = true;
           cursor.classList.add('is-visible');
@@ -320,11 +256,11 @@
 
         dot.style.transform = 'translate3d(' + mouse.x + 'px, ' + mouse.y + 'px, 0)';
 
-        var interactive = event.target.closest('a, button, [data-tilt], .project-frame, .code-window');
+        var interactive = event.target.closest('a, button, [data-tilt], .project-frame');
         if (interactive) {
           cursor.classList.add('is-hover');
           if (cursorText) {
-            if (interactive.classList.contains('project-frame') || interactive.hasAttribute('data-tilt')) {
+            if (interactive.hasAttribute('data-tilt') || interactive.classList.contains('project-frame')) {
               cursorText.textContent = 'inspect';
             } else if (interactive.tagName === 'A') {
               cursorText.textContent = 'open';
@@ -353,22 +289,23 @@
   }
 
   /* ---------------------------------------------------------------------
-     3D tilt & spotlight (pointer fine only)
+     3D tilt + pointer spotlight
      --------------------------------------------------------------------- */
   if (finePointer && !reduceMotion) {
     $$('[data-tilt]').forEach(function (card) {
+      var maxTilt = parseFloat(card.getAttribute('data-tilt')) || 5;
       var rafId = null;
       var targetX = 0;
       var targetY = 0;
       var currentX = 0;
       var currentY = 0;
-      var maxTilt = card.classList.contains('project-frame') ? 7 : card.classList.contains('skill-card') ? 6 : card.classList.contains('code-window') ? 4 : 5;
 
       function animate() {
         currentX += (targetX - currentX) * 0.14;
         currentY += (targetY - currentY) * 0.14;
         card.style.setProperty('--rx', currentX.toFixed(2) + 'deg');
         card.style.setProperty('--ry', currentY.toFixed(2) + 'deg');
+
         if (Math.abs(targetX - currentX) > 0.02 || Math.abs(targetY - currentY) > 0.02) {
           rafId = window.requestAnimationFrame(animate);
         } else {
@@ -385,8 +322,8 @@
         var rect = card.getBoundingClientRect();
         var px = (event.clientX - rect.left) / rect.width;
         var py = (event.clientY - rect.top) / rect.height;
-        targetX = (0.5 - py) * maxTilt * 2;
-        targetY = (px - 0.5) * maxTilt * 2;
+        targetX = (0.5 - py) * maxTilt;
+        targetY = (px - 0.5) * maxTilt;
         card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
         card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
         start();
@@ -401,129 +338,57 @@
   }
 
   /* ---------------------------------------------------------------------
-     Portrait — ambient pointer drift (the portrait itself stays static)
+     Hero ambience — gentle pointer parallax
      --------------------------------------------------------------------- */
-  var portrait = $('#portrait');
-  var heroSection = $('.hero');
-  if (portrait && heroSection && finePointer && !reduceMotion) {
-    var pAura = $('.portrait__aura', portrait);
-    var pHalo = $('.portrait__halo', portrait);
-    var pCurvesSvg = $('.hero__curves-svg', heroSection);
-    var pTargetX = 0, pTargetY = 0;
-    var pCurX = 0, pCurY = 0;
-    var pRaf = null;
-
-    function portraitFrame() {
-      pCurX += (pTargetX - pCurX) * 0.075;
-      pCurY += (pTargetY - pCurY) * 0.075;
-
-      if (pAura) {
-        pAura.style.transform = 'translate3d(' + (pCurX * -1.5).toFixed(2) + 'px, ' + (pCurY * -1.5).toFixed(2) + 'px, 0)';
-      }
-      if (pHalo) {
-        pHalo.style.transform = 'translate3d(' + (pCurX * -0.6).toFixed(2) + 'px, ' + (pCurY * -0.6).toFixed(2) + 'px, 0)';
-      }
-      if (pCurvesSvg) {
-        /* The line field drifts against the pointer, one layer behind the portrait */
-        pCurvesSvg.style.transform = 'translate3d(' + (pCurX * -1.15).toFixed(2) + 'px, ' + (pCurY * -0.85).toFixed(2) + 'px, 0)';
-      }
-
-      if (Math.abs(pTargetX - pCurX) > 0.05 || Math.abs(pTargetY - pCurY) > 0.05) {
-        pRaf = window.requestAnimationFrame(portraitFrame);
-      } else {
-        pRaf = null;
-      }
-    }
-
-    function startPortrait() {
-      if (!pRaf) pRaf = window.requestAnimationFrame(portraitFrame);
-    }
-
-    heroSection.addEventListener('pointermove', function (event) {
-      if (event.pointerType === 'touch') return;
-
-      var heroRect = heroSection.getBoundingClientRect();
-      var hx = (event.clientX - heroRect.left) / heroRect.width;
-      var hy = (event.clientY - heroRect.top) / heroRect.height;
-
-      pTargetX = (hx - 0.5) * 16;
-      pTargetY = (hy - 0.5) * 12;
-
-      startPortrait();
-    }, { passive: true });
-
-    heroSection.addEventListener('pointerleave', function () {
-      pTargetX = 0;
-      pTargetY = 0;
-      startPortrait();
-    });
-  }
-
-  /* ---------------------------------------------------------------------
-     Editorial hero — scroll parallax and magnetic buttons
-     --------------------------------------------------------------------- */
-  var noriHero = $('.hero--nori');
-  if (noriHero && !reduceMotion && hasGSAP) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-
-    function heroScrollCfg() {
-      return {
-        trigger: noriHero,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 0.8
-      };
-    }
-
-    var curveFar = $('.hero__curves-group--far', noriHero);
-    var curveNear = $('.hero__curves-group--near', noriHero);
-    var noriName = $('.hero__name', noriHero);
-    var noriPortrait = $('.hero__portrait-wrap', noriHero);
-
-    if (curveFar) {
-      window.gsap.to(curveFar, { yPercent: -14, ease: 'none', scrollTrigger: heroScrollCfg() });
-    }
-    if (curveNear) {
-      window.gsap.to(curveNear, { yPercent: 20, ease: 'none', scrollTrigger: heroScrollCfg() });
-    }
-    if (noriName) {
-      window.gsap.to(noriName, { yPercent: -7, ease: 'none', scrollTrigger: heroScrollCfg() });
-    }
-    if (noriPortrait) {
-      window.gsap.to(noriPortrait, { yPercent: 6, ease: 'none', scrollTrigger: heroScrollCfg() });
-    }
-  }
-
   if (finePointer && !reduceMotion) {
-    $$('.hero--nori .hero__btn').forEach(function (btn) {
-      var mRaf = null;
-      var mTargetX = 0, mTargetY = 0, mCurX = 0, mCurY = 0;
+    var hero = $('.hero');
+    var watermark = $('.hero__watermark');
+    var haloAmber = $('.hero__halo--amber');
+    var haloGold = $('.hero__halo--gold');
+    var hTargetX = 0, hTargetY = 0;
+    var hCurX = 0, hCurY = 0;
+    var hRaf = null;
 
-      function magnetFrame() {
-        mCurX += (mTargetX - mCurX) * 0.18;
-        mCurY += (mTargetY - mCurY) * 0.18;
-        btn.style.transform = 'translate3d(' + mCurX.toFixed(2) + 'px, ' + mCurY.toFixed(2) + 'px, 0)';
+    function heroFrame() {
+      hCurX += (hTargetX - hCurX) * 0.06;
+      hCurY += (hTargetY - hCurY) * 0.06;
 
-        if (Math.abs(mTargetX - mCurX) > 0.1 || Math.abs(mTargetY - mCurY) > 0.1) {
-          mRaf = window.requestAnimationFrame(magnetFrame);
-        } else {
-          mRaf = null;
-        }
+      if (watermark) {
+        watermark.style.transform = 'translate3d(' + (hCurX * -2.4).toFixed(2) + 'px, ' + (hCurY * -1.6).toFixed(2) + 'px, 0)';
+      }
+      if (haloAmber) {
+        haloAmber.style.transform = 'translate3d(' + (hCurX * 1.4).toFixed(2) + 'px, ' + (hCurY * 1.1).toFixed(2) + 'px, 0)';
+      }
+      if (haloGold) {
+        haloGold.style.transform = 'translate3d(' + (hCurX * -0.9).toFixed(2) + 'px, ' + (hCurY * -0.7).toFixed(2) + 'px, 0)';
       }
 
-      btn.addEventListener('pointermove', function (event) {
-        var rect = btn.getBoundingClientRect();
-        mTargetX = ((event.clientX - rect.left) / rect.width - 0.5) * 9;
-        mTargetY = ((event.clientY - rect.top) / rect.height - 0.5) * 6;
-        if (!mRaf) mRaf = window.requestAnimationFrame(magnetFrame);
-      });
+      if (Math.abs(hTargetX - hCurX) > 0.05 || Math.abs(hTargetY - hCurY) > 0.05) {
+        hRaf = window.requestAnimationFrame(heroFrame);
+      } else {
+        hRaf = null;
+      }
+    }
 
-      btn.addEventListener('pointerleave', function () {
-        mTargetX = 0;
-        mTargetY = 0;
-        if (!mRaf) mRaf = window.requestAnimationFrame(magnetFrame);
+    function startHeroParallax() {
+      if (!hRaf) hRaf = window.requestAnimationFrame(heroFrame);
+    }
+
+    if (hero) {
+      hero.addEventListener('pointermove', function (event) {
+        if (event.pointerType === 'touch') return;
+        var rect = hero.getBoundingClientRect();
+        hTargetX = ((event.clientX - rect.left) / rect.width - 0.5) * 14;
+        hTargetY = ((event.clientY - rect.top) / rect.height - 0.5) * 10;
+        startHeroParallax();
+      }, { passive: true });
+
+      hero.addEventListener('pointerleave', function () {
+        hTargetX = 0;
+        hTargetY = 0;
+        startHeroParallax();
       });
-    });
+    }
   }
 
   /* ---------------------------------------------------------------------
@@ -545,12 +410,16 @@
       projectCards.forEach(function (card) {
         var visible = filter === 'all' || card.getAttribute('data-category') === filter;
         card.classList.toggle('is-hidden', !visible);
+
         if (visible) {
           card.classList.add('is-visible');
-          if (hasGSAP && !reduceMotion) {
-            window.gsap.fromTo(card,
-              { opacity: 0, y: 18 },
-              { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', overwrite: true }
+          if (!reduceMotion && typeof card.animate === 'function') {
+            card.animate(
+              [
+                { opacity: 0, transform: 'translateY(16px)' },
+                { opacity: 1, transform: 'translateY(0)' }
+              ],
+              { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
             );
           }
         }
@@ -657,7 +526,7 @@
 
     if (project.live) {
       var liveLink = document.createElement('a');
-      liveLink.className = 'btn btn--primary';
+      liveLink.className = 'btn btn--amber';
       liveLink.href = project.live;
       liveLink.target = '_blank';
       liveLink.rel = 'noopener noreferrer';
@@ -666,13 +535,12 @@
     }
 
     var talkLink = document.createElement('a');
-    talkLink.className = 'btn btn--glass';
+    talkLink.className = 'btn btn--outline';
     talkLink.href = '#contact';
     talkLink.textContent = 'Discuss this project';
     talkLink.addEventListener('click', function () { closeProject(false); });
     modalActions.appendChild(talkLink);
 
-    /* Clone the matching 3D preview into the modal. */
     var sourceCard = $('.project-card[data-project="' + key + '"]');
     if (modalVisual && sourceCard) {
       modalVisual.innerHTML = '';
@@ -680,22 +548,29 @@
       if (visual) modalVisual.appendChild(visual.cloneNode(true));
     }
 
+    modalOpen = true;
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
-    setScrollLock(true);
+    updateScrollLock();
 
-    window.setTimeout(function () {
+    function focusModalClose() {
       var closeButton = $('.modal__close', modal);
-      if (closeButton) closeButton.focus();
-    }, 80);
+      if (!closeButton) return;
+      closeButton.focus();
+    }
+
+    window.setTimeout(focusModalClose, 120);
+    window.setTimeout(function () {
+      if (modalOpen && !modal.contains(document.activeElement)) focusModalClose();
+    }, 520);
   }
 
   function closeProject(returnFocus) {
     if (!modal || !modal.classList.contains('is-open')) return;
+    modalOpen = false;
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
-
-    if (!menuOpen) setScrollLock(false);
+    updateScrollLock();
 
     var focusTarget = returnFocus === false ? null : modalLastFocus;
     if (focusTarget && typeof focusTarget.focus === 'function') {
@@ -847,7 +722,7 @@
       if (!valid) {
         if (formStatus) {
           formStatus.textContent = 'Please fix the highlighted fields before sending.';
-          formStatus.style.color = 'var(--red)';
+          formStatus.style.color = 'var(--amber-bright)';
         }
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -862,7 +737,7 @@
 
       if (formStatus) {
         formStatus.textContent = 'Opening your email app with the message pre-filled...';
-        formStatus.style.color = 'var(--green)';
+        formStatus.style.color = 'var(--gold-soft)';
       }
       showToast('Opening your email app...');
 
@@ -878,11 +753,9 @@
   var year = $('#year');
   if (year) year.textContent = String(new Date().getFullYear());
 
-  /* Close mobile menu on resize to desktop */
   window.addEventListener('resize', function () {
-    if (menuOpen && window.innerWidth > 980) closeMenu(false);
+    if (menuOpen && window.innerWidth > 1024) closeMenu(false);
   }, { passive: true });
 
-  /* Add a class once the page is interactive (used for graceful fallbacks) */
   window.setTimeout(function () { body.classList.add('page-ready'); }, 100);
 })();
