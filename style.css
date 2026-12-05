@@ -3840,7 +3840,150 @@ body.is-ready .hero__top .hero__status { animation: fadeUp 0.8s var(--ease) 0.15
 }
 
 /* --------------------------------------------------------------------------
-   18. Motion, pointer & accessibility preferences
+   18. Type scale — raised reading sizes
+   -------------------------------------------------------------------------- */
+body { font-size: 17px; }
+
+.eyebrow,
+.section-label { font-size: 11px; }
+.section-label span { font-size: 11px; }
+.section-desc { font-size: 16px; }
+
+.btn { font-size: 12px; }
+.text-link { font-size: 12px; }
+
+.brand__name { font-size: 12px; }
+.brand__role { font-size: 9px; }
+.nav-link { font-size: 11px; }
+.nav-link span { font-size: 9px; }
+.header-cta { font-size: 10px; }
+
+.mobile-menu__label { font-size: 10px; }
+.mobile-menu nav a span { font-size: 10px; }
+.mobile-menu__email { font-size: 13px; }
+.mobile-menu__socials { font-size: 10px; }
+
+.loader__meta,
+.loader__note { font-size: 10px; }
+
+.hero__hello { font-size: 11px; }
+.hero__status { font-size: 10px; }
+.hero__roles { font-size: 11px; }
+.hero__tagline { font-size: clamp(1.45rem, 2vw, 1.8rem); }
+.hero__desc { font-size: 15.5px; }
+.hero__cv { font-size: 10px; }
+.hero__meta-key { font-size: 9px; }
+.hero__meta-value { font-size: 13.5px; }
+.hero__badge span { font-size: 8px; }
+.hero__badge strong { font-size: 18px; }
+.portrait-card__caption { font-size: 9px; }
+.hero__rail-label { font-size: 9px; }
+.hero__scroll { font-size: 10px; }
+.hero__stat span { font-size: 8.5px; }
+.hero__stat strong { font-size: 28px; }
+.hero__coordinates { font-size: 9px; }
+.hero__ticker-group { font-size: 10px; }
+
+.marquee__track span { font-size: 22px; }
+
+.atelier__meta { font-size: 9px; }
+.atelier__code { font-size: 11.5px; }
+.atelier__foot { font-size: 10px; }
+.float-chip { font-size: 9.5px; }
+
+.about__lead { font-size: clamp(1.5rem, 2.1vw, 1.85rem); }
+.about__copy > p:not(.about__lead) { font-size: 15.5px; }
+.about__facts dt { font-size: 9px; }
+.about__facts dd { font-size: 14.5px; }
+
+.skill-card p { font-size: 14.5px; }
+.skill-list li { font-size: 10px; }
+.skill-card__foot span { font-size: 9px; }
+.skills__practice-label { font-size: 10px; }
+.skills__practice-copy p { font-size: 14px; }
+.practice-link b { font-size: 13px; }
+.practice-link small { font-size: 9px; }
+
+.filter-btn { font-size: 10px; }
+.filter-btn span { font-size: 9px; }
+.project-frame__hint { font-size: 9px; }
+.project-kicker { font-size: 9px; }
+.project-desc { font-size: 14.5px; }
+.project-features li { font-size: 13px; }
+.project-stack span { font-size: 8.5px; }
+.projects__note { font-size: 9.5px; }
+
+.timeline__year { font-size: 9.5px; }
+.timeline__type { font-size: 8.5px; }
+.timeline__place { font-size: 10px; }
+.timeline__card p:not(.timeline__place) { font-size: 13.5px; }
+.timeline__list li { font-size: 13.5px; }
+.experience__note p { font-size: 13px; }
+
+.contact__label { font-size: 10px; }
+.copy-btn { font-size: 9.5px; }
+.social-card b { font-size: 12.5px; }
+.social-card small { font-size: 8px; }
+.contact__availability p { font-size: 12.5px; }
+.contact-form__step { font-size: 21px; }
+.contact-form__secure { font-size: 8.5px; }
+.field label { font-size: 9px; }
+.field input,
+.field textarea { font-size: 14.5px; }
+.field__error { font-size: 9px; }
+.contact-form__note { font-size: 11px; }
+.contact-form__status { font-size: 10px; }
+
+.site-footer__line { font-size: 18px; }
+.site-footer__top-link { font-size: 9.5px; }
+.site-footer__bottom p { font-size: 9px; }
+.site-footer__nav a { font-size: 9px; }
+
+.modal__desc { font-size: 14.5px; }
+.modal__content h3 { font-size: 9px; }
+.modal__features li { font-size: 13.5px; }
+
+.toast { font-size: 11px; }
+.noscript-note { font-size: 11px; }
+
+@media (max-width: 720px) {
+  .header-cta { font-size: 9px; }
+  .section-desc { font-size: 15px; }
+  .hero__top .eyebrow { font-size: 10px; }
+  .hero__status { font-size: 9px; }
+  .hero__roles { font-size: 9.5px; }
+  .hero__tagline { font-size: 1.42rem; }
+  .hero__desc { font-size: 14.5px; }
+  .hero__badge strong { font-size: 16px; }
+  .hero__stat span { font-size: 8px; }
+  .filter-btn { font-size: 9px; }
+  .float-chip { font-size: 8.5px; }
+}
+
+@media (max-width: 520px) {
+  .brand__name { font-size: 11px; }
+  .hero__stat span { font-size: 8px; }
+  .atelier__code { font-size: 10.5px; }
+  .toast { font-size: 10px; }
+}
+
+/* Compact desktop heights: absorb the larger type without pushing the hero
+   past the fold. Extra space stays centred in the flexible hero layout. */
+@media (min-width: 1025px) and (max-height: 940px) {
+  .hero { padding-top: calc(var(--nav-h) + 6px); }
+  .hero__layout { padding: 6px 0 4px; }
+  .hero__hello { margin-bottom: 7px; }
+  .hero__roles { margin-top: 14px; }
+  .hero__tagline { margin-top: 13px; font-size: clamp(1.3rem, 1.75vw, 1.62rem); }
+  .hero__desc { margin-top: 9px; font-size: 14.5px; line-height: 1.72; }
+  .hero__actions { margin-top: 16px; }
+  .hero__meta { margin-top: 18px; padding-top: 12px; }
+  .hero__foot { padding: 10px 0 14px; }
+  .hero__ticker { padding: 10px 0; }
+}
+
+/* --------------------------------------------------------------------------
+   19. Motion, pointer & accessibility preferences
    -------------------------------------------------------------------------- */
 @media (hover: none), (pointer: coarse) {
   .cursor { display: none; }
