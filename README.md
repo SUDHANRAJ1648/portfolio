@@ -1,6 +1,6 @@
 # Sudhan Raj M — 3D Developer Portfolio
 
-An immersive, single-page developer portfolio built with **HTML5, CSS3, vanilla JavaScript, Three.js, GSAP and ScrollTrigger**. The homepage opens on an editorial, Lando Norris-inspired hero rebuilt in the site's dark palette: a near-black canvas, oversized Anton typography, a cyan-to-blue accent plate (`linear-gradient(100deg, #1d7fff, #22d3ee)`), animated curved lines and a static cut-out portrait of Sudhan Raj M standing in front of a cyan/blue arch. Everything is rendered locally - no build step, no framework and no external runtime dependencies.
+An immersive, single-page developer portfolio built with **HTML5, CSS3, vanilla JavaScript, Three.js, GSAP and ScrollTrigger**. The homepage opens on an editorial, Lando Norris-inspired hero rebuilt in the site's dark palette: a near-black canvas, oversized Anton typography, a cyan-to-blue accent plate (`linear-gradient(100deg, #1d7fff, #22d3ee)`), animated curved lines and a static cut-out portrait of Sudhan Raj M filling a tall arch frame with a cyan/blue studio gradient. Everything is rendered locally - no build step, no framework and no external runtime dependencies.
 
 ---
 
@@ -8,7 +8,7 @@ An immersive, single-page developer portfolio built with **HTML5, CSS3, vanilla 
 
 | Section | Highlights |
 | --- | --- |
-| **Hero** | Editorial dark hero sharing the site palette (`--bg` `#040711`, `--text`, `--muted`, `--cyan`, `--blue`): oversized Anton name split over two lines, a cyan-to-blue accent plate behind `RAJ M`, abstract animated curved-line field, static cut-out portrait standing in front of a cyan/blue arch, an oversized ghost watermark tucked behind the portrait, vertical social rail, a ticker band matched to the tech marquee, and GSAP masked line reveal + ScrollTrigger parallax |
+| **Hero** | Editorial dark hero sharing the site palette (`--bg` `#040711`, `--text`, `--muted`, `--cyan`, `--blue`): oversized Anton name split over two lines, a cyan-to-blue accent plate behind `RAJ M`, abstract animated curved-line field, static cut-out portrait filling a tall arch frame with a cyan/blue studio gradient, an oversized ghost watermark tucked behind the portrait, vertical social rail, a ticker band matched to the tech marquee, and GSAP masked line reveal + ScrollTrigger parallax |
 | **About** | Lazy-loaded 3D icosahedron profile object, tilt/spotlight card, factual intro and quick facts |
 | **Skills** | Frontend, Backend, Database and Programming cards with hover tilt and brand chips |
 | **Work** | Four projects with interactive 3D CSS previews, category filters and accessible case-study modals |
@@ -150,8 +150,9 @@ Because the site is fully static, Vercel serves `index.html` directly with no co
 | Email address | Search `sudhanraj1648@gmail.com` in `index.html`, `script.js` and the resume files |
 | Social links | `index.html` header, contact and footer; update the JSON-LD `sameAs` block too |
 | Resume PDF | Replace `assets/resume/Sudhan_Raj_M_Resume.pdf` (keep the same filename) |
-| Hero portrait | Replace `assets/my-photo.png` (transparent PNG, portrait ratio ≈ 880 × 1142). Keep the filename so the HTML does not change |
+| Hero portrait | Replace `assets/my-photo.png` (transparent PNG, portrait ratio ≈ 860 × 1116). Keep the filename so the HTML does not change |
 | Portrait size and placement | `style.css` → `.hero--nori .hero__portrait` (`--ph`) and `.hero--nori .hero__portrait-wrap` (`top`, `right`) |
+| Portrait arch frame | `style.css` → `.hero--nori .hero__portrait` (`--arch-radius`), `.hero--nori .hero__arch` (studio gradient, edge shadow) and `.hero--nori .portrait__stage` (same clip radius) |
 | Colours, spacing, fonts | `style.css` → `:root` custom properties |
 | 3D scene tuning | `three-scene.js` → `initAbout()` (the homepage hero is intentionally type-led and skips `initHero()`) |
 
@@ -166,7 +167,7 @@ Because the site is fully static, Vercel serves `index.html` directly with no co
 - **3D tilt and spotlight** on skill cards, project previews and the code window.
 - **Editorial hero**: the Lando-inspired layout rebuilt in the site's dark theme and scoped to `.hero--nori`. Colours come straight from the `:root` tokens (`--bg`, `--text`, `--muted`, `--cyan`, `--blue`, `--line`) plus `--ink-on-accent` for text on accent fills, so the hero is the same continuous `#040711` surface as the rest of the page - no light/dark seam at the top, at the ticker or at the hero-to-marquee boundary. The name is set in Anton at up to 330 px, split into two masked lines that slide up on load, with the cyan-to-blue plate behind `RAJ M`. An SVG field of curved lines drifts with the pointer and parallaxes on scroll. The fixed header, nav links, CTA and custom cursor keep their normal dark styling the whole way down (the old light-mode inversion was removed), and every section background is a transparent edge-fading gradient over `body`, so About, Skills, Work, Coding, Journey and Contact flow together with no visible bands.
 - **Hero watermark**: an oversized Anton ghost of `SUDHAN RAJ M` sits in a faint hairline behind the portrait. Its layer owns a stacking context at z-index 0, the portrait container sits at z-index 3 and the headline and CTAs at z-index 4, so the photo always covers the letters and nothing ever paints across the face or shirt. The layer is decorative (`aria-hidden`, no pointer events, excluded from print), keeps the dark palette, and is hidden below 1181 px where the hero stacks and has no shared plane.
-- **Static portrait**: a background-free cut-out of Sudhan stands upright in front of a cyan/blue arch at roughly 80% of the viewport height (capped by `--ph`), its optical centre lined up with the headline block on desktop. It keeps the soft specular highlight, layered drop shadows and contact shadow, while the ambient aura and curved-line field drift a few pixels with the pointer. There is no rotation, no tilt and no hover-to-pause. On tablets and phones it stacks below the headline.
+- **Static arch portrait**: a background-free cut-out of Sudhan fills a tall arch frame - a full-height stage clipped to the same `--arch-radius` as the frame - with a pale-cyan-to-deep-blue studio gradient behind it. The frame crops the shoulders at the sides and the base, the head clears the curve, and the photo sits at roughly 80% of the viewport height (capped by `--ph`), its optical centre lined up with the headline block on desktop. It keeps the soft specular highlight, layered drop shadows and an inner vignette, while the ambient aura and curved-line field drift a few pixels with the pointer. There is no rotation, no tilt and no hover-to-pause. On tablets and phones it stacks below the headline with the same frame.
 - **Project filters** (All / Platforms / Systems) and **case-study modal** with focus trapping, Escape-to-close and focus restoration.
 - **Contact form** validates name, email and message, then opens a pre-filled `mailto:` message. Nothing is sent to a third party.
 - **Reduced motion**: all animation loops are skipped, the name lines, ticker and dashed curve animation stop, content is revealed immediately, the custom cursor is disabled and Three.js renders a single static frame.
@@ -178,7 +179,7 @@ Because the site is fully static, Vercel serves `index.html` directly with no co
 
 ## 8. Testing checklist
 
-Verified locally with Chrome DevTools Protocol at 390 × 844, 768 × 1024 and 1440 × 900:
+Verified locally with Chrome DevTools Protocol from 320 to 2560 px wide, including 390 × 844, 768 × 1024, 1100 × 800, 1366 × 768, 1440 × 900, 1920 × 1080 and 2560 × 1440:
 
 - [x] No console errors, warnings or uncaught exceptions
 - [x] No horizontal scrolling at any breakpoint
@@ -188,6 +189,8 @@ Verified locally with Chrome DevTools Protocol at 390 × 844, 768 × 1024 and 14
 - [x] About 3D profile object initialises and renders while the hero stays CSS/SVG only
 - [x] Portrait stays upright (no rotation, tilt or hover-to-pause)
 - [x] Portrait is centred on the headline block on desktop and stacks below it on small screens
+- [x] Arch frame and photo share one silhouette: the head clears the curve, shoulders and shirt are cropped by the sides and base
+- [x] Hero watermark stays strictly behind the photo and the status chip stays legible above the arch at 981-1180 px
 - [x] Portrait cut-out keeps the original face pixels (background/edge only, no generative edits)
 - [x] Project filters show the correct 2 of 4 cards per category
 - [x] Case-study modal opens, populates (title, 4–6 highlights, stack, actions) and closes with Escape

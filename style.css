@@ -3999,6 +3999,8 @@ body.custom-cursor-active textarea { cursor: text; }
 .hero--nori .hero__portrait {
   --ph: min(clamp(380px, 80vh, 880px), 55vw);
   --pw: calc(var(--ph) * 0.771);
+  /* Shared arch silhouette: wide half-round head, straight sides, flat base. */
+  --arch-radius: 50% 50% 0 0 / 34% 34% 0 0;
   --mx: 62%;
   --my: 26%;
   position: relative;
@@ -4009,42 +4011,70 @@ body.custom-cursor-active textarea { cursor: text; }
   z-index: 3;
 }
 
-/* Accent arch behind the portrait: gives the white shirt a hard silhouette */
+/* Arch frame: a full-height studio backdrop the cut-out stands inside. The
+   gradient is light at the head and deep blue at the base, like a printed
+   portrait, while the frame itself crops the shoulders at the sides. */
 .hero--nori .hero__arch {
   position: absolute;
-  left: 50%;
-  bottom: -1.5%;
+  inset: 0;
   z-index: -2;
-  width: 116%;
-  height: 60%;
-  transform: translateX(-50%);
-  border-radius: 50% 50% 0 0 / 66% 66% 0 0;
-  background: linear-gradient(178deg, #67e8f9 0%, #22d3ee 45%, #1d7fff 100%);
+  width: 100%;
+  height: 100%;
+  border-radius: var(--arch-radius);
+  background:
+    radial-gradient(124% 52% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 72%),
+    linear-gradient(180deg, #f4feff 0%, #ddf7ff 14%, #b6ecfc 30%, #83d6f1 46%, #4ca8d6 62%, #27648f 80%, #102c46 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 50px 130px -50px rgba(34, 211, 238, 0.5);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    /* Left-edge falloff: keeps the white display name crisp where it crosses
+       the bright frame on very wide screens. */
+    inset 64px 0 76px -50px rgba(4, 7, 17, 0.55),
+    inset 0 0 70px rgba(4, 7, 17, 0.16),
+    0 46px 120px -46px rgba(34, 211, 238, 0.45);
 }
 
 .hero--nori .hero__arch::after {
   content: "";
   position: absolute;
-  inset: 12px 12px 0;
-  border: 1px solid rgba(4, 7, 17, 0.24);
+  inset: 14px 14px 0;
+  border: 1px solid rgba(4, 7, 17, 0.14);
   border-bottom: 0;
   border-radius: inherit;
 }
 
 .hero--nori .hero__arch-ring {
   position: absolute;
-  left: 50%;
-  bottom: -1.5%;
+  inset: -12px -12px 0;
   z-index: -3;
-  width: 124%;
-  height: 66%;
-  transform: translateX(-50%) translateX(34px);
-  border: 1px solid rgba(137, 174, 255, 0.24);
+  border: 1px solid rgba(137, 174, 255, 0.28);
   border-bottom: 0;
-  border-radius: 50% 50% 0 0 / 66% 66% 0 0;
+  border-radius: 50% 50% 0 0 / 36% 36% 0 0;
+}
+
+.hero--nori .portrait__stage {
+  overflow: hidden;
+  border-radius: var(--arch-radius);
+}
+
+/* Inner vignette: grounds the shirt at the base and keeps the frame edges
+   from glowing, like the printed portrait in the reference. */
+.hero--nori .portrait__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 -46px 64px -34px rgba(4, 7, 17, 0.72),
+    inset 0 0 44px rgba(4, 7, 17, 0.2);
+}
+
+/* Fill the arch a little more, and nudge the cut-out down so the hair clears
+   its curve. Scaling the face (not just the image) keeps the specular light
+   mask aligned with the photo; GSAP only animates the parent wrap. */
+.hero--nori .portrait__face {
+  transform: translateY(1.6%) scale(1.08);
 }
 
 .hero--nori .portrait__aura {
@@ -4247,9 +4277,32 @@ body.custom-cursor-active textarea { cursor: text; }
   .hero--nori .hero__portrait-wrap { right: 8%; }
   .hero--nori .hero__content { width: min(64%, 700px); }
   .hero--nori .hero__name { font-size: clamp(58px, min(17.6vw, 25vh), 280px); }
+
   /* Below this width the content column reaches into the portrait, leaving no
      clear lane for the woven wordmark. */
   .hero--nori .hero__weave { display: none; }
+}
+
+/* Only the two-column desktop lockup puts the arch head under the status row
+   (the stacked layout keeps it far below). Lift the row above the portrait -
+   its intro transform would otherwise trap the status behind the frame - and
+   give the status a chip so it stays legible on the pale gradient. */
+@media (min-width: 981px) and (max-width: 1180px) {
+  .hero--nori .hero__top {
+    position: relative;
+    z-index: 6;
+  }
+
+  .hero--nori .hero__status {
+    position: relative;
+    z-index: 6;
+    padding: 8px 14px 7px;
+    border: 1px solid rgba(137, 174, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(6, 12, 25, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 }
 
 /* Short laptop screens: keep everything above the ticker. */
@@ -4297,22 +4350,14 @@ body.custom-cursor-active textarea { cursor: text; }
     bottom: auto;
     width: 100%;
     translate: none;
-    margin-top: clamp(-72px, -6.6vw, -20px);
+    /* The arch is a full frame now, so stack it clear of the name instead of
+       tucking it underneath. */
+    margin-top: clamp(10px, 1.6vw, 18px);
   }
 
   .hero--nori .hero__portrait {
-    --ph: clamp(300px, 56vw, 470px);
+    --ph: clamp(320px, 62vw, 470px);
     margin-inline: auto;
-  }
-
-  .hero--nori .hero__arch {
-    width: 106%;
-    height: 55%;
-  }
-
-  .hero--nori .hero__arch-ring {
-    width: 114%;
-    height: 61%;
   }
 
   .hero--nori .hero__tagline { order: 3; max-width: 20ch; }
